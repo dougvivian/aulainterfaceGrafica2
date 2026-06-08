@@ -38,6 +38,14 @@ public class CadastroPessoas {
         return lista.add(p);
     }
 
+    public void remove(int id,Pessoa del) {
+        Pessoa p = lista.stream()
+                .filter(a -> a.getID() == id)
+                .findFirst()
+                .orElse(null);
+        lista.remove(p);
+    }
+
     public void update(int id, Pessoa upd) {
         Pessoa p = lista.stream()
                 .filter(a -> a.getID() == id)
