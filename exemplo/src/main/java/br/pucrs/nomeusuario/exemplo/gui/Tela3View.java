@@ -75,7 +75,7 @@ public class Tela3View extends VerticalLayout {
         removerButton = new Button("Remover",VaadinIcon.FILE_REMOVE.create());
         removerButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         removerButton.addClickShortcut(Key.ENTER);
-        removerButton.addClickListener(click -> this.removerPessoa());
+        removerButton.addClickListener(click -> criarDialogoRemocao().open());
 
         cancelarButton = new Button("Cancelar");
         Dialog dialogoCancelamento = criaDialogoDeCancelamento();
@@ -102,7 +102,34 @@ public class Tela3View extends VerticalLayout {
         habilitarFormulario(false);
 
     }
-    // Remove a pessoa selecionada
+
+    private Dialog criarDialogoRemocao() {
+    Dialog dialogo = new Dialog();
+
+    dialogo.setHeaderTitle("Confirmar remoção");
+
+    dialogo.add(new Paragraph(
+        "Tem certeza que deseja remover o usuário "
+        + pessoaSelecionada.getNome() + "?"
+    ));
+
+    Button confirmar = new Button("Sim, remover", e -> {
+        removerPessoa();
+        dialogo.close();
+    });
+
+    confirmar.addThemeVariants(
+        ButtonVariant.LUMO_PRIMARY,
+        ButtonVariant.LUMO_ERROR
+    );
+
+    Button cancelar = new Button("Não", e -> dialogo.close());
+
+    dialogo.getFooter().add(cancelar, confirmar);
+
+    return dialogo;
+    }
+    //Remove a pessoa selecionada
     private void removerPessoa(){
          if (nome.getValue().equals("") || email.getValue().equals("") ||
                 pais.getValue() == null || dataNascimento.getValue() == null) {
@@ -115,7 +142,7 @@ public class Tela3View extends VerticalLayout {
 
             cadPessoas.remove(pessoaSelecionada.getID(), p);
 
-            String mensagem = "Usuário " + p.getNome() + " atualizado com sucesso!";
+            String mensagem = "Usuário " + p.getNome() + " removido com sucesso!";
             Notification.show(mensagem, 3000, Notification.Position.BOTTOM_STRETCH);
         }
         grid.getDataProvider().refreshAll();
@@ -163,6 +190,7 @@ public class Tela3View extends VerticalLayout {
         pais.setEnabled(opcao);
         salvarButton.setEnabled(opcao);
         cancelarButton.setEnabled(opcao);
+        removerButton.setEnabled(opcao);
     }
 
     private void preparaEdicaoPessoa(ComponentValueChangeEvent<Grid<Pessoa>, Pessoa> event) {
